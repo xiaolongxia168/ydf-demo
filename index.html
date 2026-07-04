@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>YDF · 信号会员 v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080C; --panel:#10141B; --panel2:#161B24; --glass:rgba(22,27,36,.72);
+  --line:#20262F; --line2:#2A3140;
+  --cyan:#3FEBD6; --cyan-deep:#0E5F55; --amber:#F4AC3D; --danger:#F06A5C;
+  --text:#EEF1F4; --dim:#8B93A0; --faint:#525A67;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Noto Sans SC',-apple-system,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#010203;font-family:var(--sans);display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:24px 0}
+.phone{width:400px;max-width:100vw;height:840px;background:
+  radial-gradient(1200px 500px at 50% -10%,rgba(63,235,214,.05),transparent 60%),var(--bg);
+  border:1px solid #1A202A;border-radius:42px;overflow:hidden;display:flex;flex-direction:column;position:relative;
+  box-shadow:0 50px 100px rgba(0,0,0,.75)}
+.statusbar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-family:var(--mono);font-size:11px;color:var(--faint);flex-shrink:0;letter-spacing:.08em}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 22px 14px;flex-shrink:0}
+.sig{display:flex;align-items:flex-end;gap:2px;height:14px}
+.sig i{width:3px;background:var(--cyan);border-radius:1px;animation:sig 1.6s ease-in-out infinite}
+.sig i:nth-child(1){height:5px}.sig i:nth-child(2){height:9px;animation-delay:.2s}.sig i:nth-child(3){height:13px;animation-delay:.4s}
+@keyframes sig{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.sig i,.card::after,.holo{animation:none!important}}
+.brand h1{font-size:15px;font-weight:900;letter-spacing:.18em;color:var(--text)}
+.brand span{font-family:var(--mono);font-size:9px;color:var(--faint);letter-spacing:.24em;margin-left:auto}
+.content{flex:1;overflow-y:auto;padding:2px 16px 100px;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.screen{display:none;animation:fade .28s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== 会员卡 ===== */
+.card{position:relative;border-radius:22px;padding:24px 24px 20px;overflow:hidden;
+  border:1px solid rgba(63,235,214,.38);
+  background:linear-gradient(150deg,#0C1B1D 0%,#090E15 52%,#0F1B24 100%)}
+.card::before{content:'';position:absolute;inset:0;background:
+  repeating-linear-gradient(0deg,transparent 0 3px,rgba(63,235,214,.03) 3px 4px);pointer-events:none}
+.card::after{content:'';position:absolute;left:-45%;top:0;width:55%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(63,235,214,.12),transparent);
+  transform:skewX(-18deg);animation:sweep 5.5s ease-in-out infinite}
+@keyframes sweep{0%,62%{left:-60%}86%,100%{left:125%}}
+.holo{position:absolute;top:18px;right:20px;width:34px;height:34px;border-radius:9px;
+  background:conic-gradient(from 0deg,#3FEBD6,#7A8CF0,#F4AC3D,#3FEBD6);opacity:.85;
+  animation:spinh 8s linear infinite;filter:saturate(1.2)}
+.holo::after{content:'';position:absolute;inset:3px;border-radius:7px;background:#0A1215}
+@keyframes spinh{to{transform:rotate(360deg)}}
+.card .tier{font-family:var(--mono);font-size:10px;letter-spacing:.34em;color:var(--cyan)}
+.card h2{font-size:23px;font-weight:900;margin:7px 0 3px;color:#F5FFFC;letter-spacing:.04em}
+.card .sub{font-size:12px;color:var(--dim)}
+.card .row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:28px}
+.card .no{font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:rgba(63,235,214,.9)}
+.card .st{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.16em}
+.card.locked{border-color:var(--line2)}
+.card.locked .tier,.card.locked .no{color:var(--faint)}
+.card.locked .holo{filter:grayscale(1);opacity:.3;animation:none}
+
+.price-line{display:flex;align-items:baseline;gap:10px;margin:20px 6px 4px}
+.price-line .p{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--text)}
+.price-line .u{font-size:12px;color:var(--dim)}
+.benefits{margin:14px 0 6px;display:grid;gap:10px}
+.benefit{display:flex;gap:13px;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:15px;backdrop-filter:blur(8px)}
+.benefit .ic{width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:700}
+.ic.c{background:rgba(63,235,214,.12);color:var(--cyan)}
+.ic.a{background:rgba(244,172,61,.12);color:var(--amber)}
+.benefit b{display:block;font-size:14px;font-weight:500;color:var(--text)}
+.benefit p{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.6}
+
+.btn{display:block;width:100%;border:none;border-radius:15px;padding:15px;font-size:15px;font-weight:700;font-family:var(--sans);cursor:pointer;transition:transform .12s,opacity .2s;letter-spacing:.08em}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#3FEBD6,#2BC9B4);color:#032420;box-shadow:0 8px 24px rgba(63,235,214,.18)}
+.btn.ghost{background:transparent;color:var(--cyan);border:1px solid rgba(63,235,214,.4)}
+.btn.amber{background:linear-gradient(135deg,#F4AC3D,#E1932A);color:#2A1902;box-shadow:0 8px 24px rgba(244,172,61,.15)}
+.btn.dark{background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
+.btn[disabled]{opacity:.32;pointer-events:none;box-shadow:none}
+.mt{margin-top:14px}.mt8{margin-top:8px}
+
+.coupon{display:flex;border:1px dashed rgba(63,235,214,.5);border-radius:17px;overflow:hidden;margin-top:12px;background:rgba(63,235,214,.045)}
+.coupon.gold{border-color:rgba(244,172,61,.55);background:rgba(244,172,61,.05)}
+.coupon .amt{width:106px;display:flex;flex-direction:column;justify-content:center;align-items:center;border-right:1px dashed rgba(63,235,214,.4);padding:16px 0}
+.coupon.gold .amt{border-color:rgba(244,172,61,.45)}
+.coupon .amt b{font-family:var(--mono);font-size:24px;color:var(--cyan)}
+.coupon.gold .amt b{color:var(--amber)}
+.coupon .amt span{font-size:10px;color:var(--dim);margin-top:2px}
+.coupon .info{flex:1;padding:14px 16px}
+.coupon .info b{font-size:14px;color:var(--text);font-weight:500}
+.coupon .info p{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.55}
+.coupon.used{opacity:.38;border-style:solid;border-color:var(--line)}
+
+.sec-title{font-size:13px;font-weight:700;color:var(--text);letter-spacing:.12em;margin:26px 6px 12px;display:flex;align-items:center;gap:9px}
+.sec-title::before{content:'';width:3px;height:14px;background:var(--cyan);border-radius:2px}
+.sec-title small{font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:400;margin-left:auto;letter-spacing:.1em}
+
+.banner{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,rgba(63,235,214,.09),rgba(63,235,214,.02));border:1px solid rgba(63,235,214,.22);border-radius:16px;padding:14px 16px;margin-top:12px;cursor:pointer}
+.banner.gold{background:linear-gradient(120deg,rgba(244,172,61,.1),rgba(244,172,61,.02));border-color:rgba(244,172,61,.25)}
+.banner .bic{font-family:var(--mono);font-size:16px;color:var(--cyan)}
+.banner.gold .bic{color:var(--amber)}
+.banner b{font-size:13px;font-weight:500;color:var(--text);display:block}
+.banner p{font-size:11px;color:var(--dim);margin-top:2px}
+.banner .go{margin-left:auto;color:var(--faint);font-size:14px}
+
+/* ===== 主题 ===== */
+.theme{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:12px;position:relative;overflow:hidden}
+.theme .tag{position:absolute;top:0;right:0;font-family:var(--mono);font-size:10px;letter-spacing:.14em;padding:5px 13px;border-radius:0 15px 0 13px}
+.tag.hot{background:rgba(244,172,61,.15);color:var(--amber)}
+.tag.new{background:rgba(63,235,214,.13);color:var(--cyan)}
+.tag.off{background:rgba(240,106,92,.14);color:var(--danger)}
+.theme h3{font-size:16px;font-weight:700;color:var(--text)}
+.theme .meta{display:flex;gap:14px;font-size:11px;color:var(--dim);margin-top:6px}
+.theme .meta i{font-style:normal;font-family:var(--mono)}
+.theme .foot{display:flex;align-items:flex-end;justify-content:space-between;margin-top:14px}
+.theme .pr{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--text)}
+.theme .pr small{font-size:11px;color:var(--faint);font-weight:400}
+.theme .wk{font-size:10px;color:var(--cyan);margin-top:3px;font-family:var(--mono)}
+.theme .book{background:rgba(63,235,214,.12);color:var(--cyan);border:1px solid rgba(63,235,214,.35);border-radius:11px;padding:8px 19px;font-size:13px;font-weight:500;cursor:pointer}
+.theme.down{opacity:.42}
+
+/* ===== 钱包 ===== */
+.wallet-hero{position:relative;background:linear-gradient(155deg,#131A12,#0E140F);border:1px solid rgba(244,172,61,.28);border-radius:22px;padding:24px;overflow:hidden}
+.wallet-hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(244,172,61,.025) 3px 4px)}
+.wallet-hero .lb{font-family:var(--mono);font-size:10px;letter-spacing:.32em;color:var(--amber)}
+.wallet-hero .bal{font-family:var(--mono);font-size:42px;font-weight:700;color:var(--text);margin:8px 0 3px}
+.wallet-hero .cap{font-size:11px;color:var(--dim)}
+.progress{height:5px;background:#232A1E;border-radius:3px;margin-top:13px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#F4AC3D,#E1932A);border-radius:3px;transition:width .5s}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dual .btn{padding:13px;font-size:13px}
+.rec{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:9px}
+.rec b{font-size:13px;font-weight:500;color:var(--text);display:block}
+.rec span{font-size:10px;color:var(--faint);font-family:var(--mono)}
+.rec .rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.rec .v{font-family:var(--mono);font-size:15px;font-weight:700}
+.v.plus{color:var(--cyan)}.v.minus{color:var(--amber)}
+.state{font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:3px 8px;border-radius:6px}
+.state.pending{background:rgba(244,172,61,.13);color:var(--amber)}
+.state.done{background:rgba(63,235,214,.12);color:var(--cyan)}
+.empty{text-align:center;color:var(--faint);font-size:12px;padding:36px 0;line-height:1.9}
+
+.push{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin-top:14px}
+.push .hd{display:flex;justify-content:space-between;align-items:center}
+.push b{font-size:14px;font-weight:700;color:var(--text)}
+.push .lv{font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:.15em}
+.push p{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.7}
+.push .num{font-family:var(--mono);font-size:12px;color:var(--text);margin-top:10px}
+.push .num em{font-style:normal;color:var(--faint)}
+
+.note{font-size:11px;color:var(--faint);line-height:1.75;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 15px;margin-top:14px}
+.note b{color:var(--dim)}
+
+/* ===== 店长工作台 ===== */
+.switch-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}
+.switch-row b{font-size:14px;font-weight:500;color:var(--text)}
+.switch-row p{font-size:11px;color:var(--faint);margin-top:3px}
+.sw{width:48px;height:27px;border-radius:14px;background:#242B37;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--cyan)}.sw.on::after{left:24px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:16px}
+.seg div{flex:1;text-align:center;padding:9px 0;font-size:12px;font-weight:500;color:var(--dim);border-radius:10px;cursor:pointer;letter-spacing:.1em}
+.seg div.on{background:var(--panel2);color:var(--cyan);border:1px solid var(--line2)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:11px;color:var(--dim);margin-bottom:7px;letter-spacing:.06em}
+.field input,.field select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:14px;color:var(--text);font-family:var(--sans);outline:none;appearance:none}
+.field input:focus,.field select:focus{border-color:var(--cyan-deep)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:9px 16px;border-radius:11px;font-size:12px;border:1px solid var(--line);color:var(--dim);cursor:pointer;background:var(--panel2)}
+.chip.on{border-color:rgba(63,235,214,.5);color:var(--cyan);background:rgba(63,235,214,.07)}
+.chip.dis{opacity:.35;text-decoration:line-through;pointer-events:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-theme{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:8px}
+.admin-theme b{font-size:13px;font-weight:500;color:var(--text)}
+.admin-theme span{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:10px}
+.admin-theme .ops{display:flex;gap:8px}
+.admin-theme .ops button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:5px 11px;font-size:11px;cursor:pointer}
+.pend-item{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;font-size:12px;color:var(--dim)}
+.pend-item b{color:var(--text);font-weight:500;font-family:var(--mono)}
+
+/* tabbar */
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:80px;background:rgba(8,10,14,.9);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;padding-bottom:16px;z-index:10}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--faint)}
+.tab .glyph{font-family:var(--mono);font-size:17px;line-height:1}
+.tab span{font-size:10px;letter-spacing:.12em}
+.tab.on{color:var(--cyan)}
+.tab.on .glyph{text-shadow:0 0 12px rgba(63,235,214,.6)}
+
+/* modal & toast */
+.mask{position:absolute;inset:0;background:rgba(2,3,5,.75);display:none;align-items:flex-end;z-index:30;backdrop-filter:blur(4px)}
+.mask.on{display:flex}
+.sheet{background:var(--panel);border-radius:26px 26px 0 0;border-top:1px solid var(--line2);width:100%;padding:26px 22px 36px;animation:up .3s cubic-bezier(.2,.8,.3,1);max-height:70%;overflow-y:auto}
+@keyframes up{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
+.sheet h3{font-size:18px;font-weight:900;color:var(--text);margin-bottom:7px;letter-spacing:.04em}
+.sheet .desc{font-size:12px;color:var(--dim);line-height:1.75;margin-bottom:18px}
+.qr{width:170px;height:170px;margin:6px auto 14px;background:#fff;border-radius:14px;padding:12px;display:grid;grid-template-columns:repeat(17,1fr);gap:1px}
+.qr i{background:#0A0C10;border-radius:1px}
+.qr i.o{background:transparent}
+.invite-code{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:16px 18px;margin-bottom:12px}
+.invite-code b{font-family:var(--mono);font-size:21px;letter-spacing:.3em;color:var(--cyan)}
+.invite-code button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:9px;padding:7px 15px;font-size:12px;cursor:pointer}
+.toast{position:absolute;top:72px;left:50%;transform:translateX(-50%) translateY(-8px);background:#1B232C;border:1px solid rgba(63,235,214,.42);color:var(--text);font-size:13px;padding:12px 22px;border-radius:13px;opacity:0;transition:all .25s;z-index:50;pointer-events:none;white-space:nowrap;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (max-width:480px){
+  body{padding:0;background:var(--bg)}
+  .phone{width:100vw;height:100dvh;border:none;border-radius:0;box-shadow:none}
+  .statusbar{display:none}
+  .brand{padding-top:calc(env(safe-area-inset-top,12px) + 8px)}
+  .tabbar{height:calc(64px + env(safe-area-inset-bottom,16px));padding-bottom:env(safe-area-inset-bottom,16px)}
+  .content{padding-bottom:calc(96px + env(safe-area-inset-bottom,16px))}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"><span>21:47</span><span>YDF-001 · CSX</span><span>5G ▮▮▮</span></div>
+  <div class="brand"><div class="sig"><i></i><i></i><i></i></div><h1>信号失联</h1><span>SIGNAL LOST · MEMBER v3</span></div>
+
+  <div class="content">
+
+    <!-- ========== 首页 ========== -->
+    <div class="screen on" id="s-home">
+      <div class="card locked" id="memberCard">
+        <div class="holo"></div>
+        <div class="tier" id="cardTier">SIGNAL · STANDBY</div>
+        <h2>信号会员卡</h2>
+        <div class="sub">长沙 · 解放西 · 沉浸式娱乐空间</div>
+        <div class="row"><div class="no" id="cardNo">NO. ---- ---- ----</div><div class="st" id="cardSt">未激活</div></div>
+      </div>
+
+      <div id="buyBlock">
+        <div class="price-line"><span class="p">¥39.9</span><span class="u">一次开通 · 下次到店全额抵扣</span></div>
+        <div class="benefits">
+          <div class="benefit"><div class="ic c">¥</div><div><b>39.9 元下次立减券</b><p>开通即得，下次到店任意主题直接抵扣，等于会员费全额返还。核销后再送二刷减 20 券。</p></div></div>
+          <div class="benefit"><div class="ic a">%</div><div><b>带朋友玩 · 返实付 10%</b><p>朋友通过你的邀请注册并到店消费，你获得其实付金额 10% 返现，可抵扣可提现。</p></div></div>
+          <div class="benefit"><div class="ic c">◔</div><div><b>会员工作日场</b><p>周一至周四专属场次价，仅会员可订。新主题内测与创始场优先。</p></div></div>
+        </div>
+        <button class="btn primary mt" onclick="openSheet('pay')">¥39.9 开通信号会员</button>
+        <div class="note">开通即同意《会员服务协议》与《隐私政策》。会员权益为消费权益，不含任何投资收益；立减券 12 个月有效，开通 7 天内未核销可全额退。</div>
+      </div>
+
+      <div id="memberBlock" style="display:none">
+        <div id="couponArea"></div>
+        <button class="btn ghost mt" onclick="openSheet('verify')">出示会员码 · 核销 / 抵扣</button>
+        <button class="btn amber mt8" onclick="openSheet('invite')">邀请朋友 · 返实付 10%</button>
+        <div class="banner" onclick="openSheet('wkday')">
+          <div class="bic">◔</div>
+          <div><b>会员工作日场 · 周一至周四</b><p>专属价最低 ¥88 起，闲时更尽兴</p></div>
+          <div class="go">›</div>
+        </div>
+        <div class="banner gold" onclick="openSheet('tester')">
+          <div class="bic">◈</div>
+          <div><b>信号体验官招募中</b><p>新主题内测免费玩 · 需提交反馈报告</p></div>
+          <div class="go">›</div>
+        </div>
+      </div>
+
+      <div class="sec-title">正在营业的主题 <small onclick="go('themes')" style="cursor:pointer">全部 ›</small></div>
+      <div id="homeThemes"></div>
+    </div>
+
+    <!-- ========== 主题 ========== -->
+    <div class="screen" id="s-themes">
+      <div class="sec-title" style="margin-top:8px">全部主题 <small id="themeCount"></small></div>
+      <div id="themeList"></div>
+    </div>
+
+    <!-- ========== 钱包 ========== -->
+    <div class="screen" id="s-wallet">
+      <div class="wallet-hero">
+        <div class="lb">REFERRAL BALANCE · 返现余额</div>
+        <div class="bal">¥<span id="balance">0.0</span></div>
+        <div class="cap">对账中 ¥<span id="pendingSum">0.0</span> · 本月已返 ¥<span id="monthEarned">0.0</span> / 封顶 ¥1000</div>
+        <div class="progress"><i id="capBar" style="width:0%"></i></div>
+      </div>
+      <div class="dual">
+        <button class="btn ghost" onclick="toast('到店出示会员码即可抵扣，无需操作')">到店抵扣</button>
+        <button class="btn amber" id="cashBtn" onclick="cashout()" disabled>满 ¥50 可提现</button>
+      </div>
+
+      <div class="push">
+        <div class="hd"><b>超级推手</b><div class="lv">UNLIMITED</div></div>
+        <p>本月带客实付满 ¥10,000，将受邀签约门店《推广合作协议》：专属比例、上不封顶、合规结算。</p>
+        <div class="num">本月带客实付 <b id="broughtSum">¥0</b> <em>/ ¥10,000</em></div>
+        <div class="progress" style="margin-top:8px"><i id="pushBar" style="width:0%"></i></div>
+      </div>
+
+      <div class="sec-title">返现记录 <small>T+1 对账后到账</small></div>
+      <div id="records"><div class="empty">还没有记录<br>把邀请海报发给朋友，一起来玩</div></div>
+      <div class="note"><b>返现规则</b>　① 仅你直接邀请的好友到店实付消费产生返现（单层），返实付金额 10%；② 返现次日与渠道流水对账后到账，现金支付订单不参与；③ 余额可到店抵扣，满 ¥50 可提现至微信零钱（实名需与注册手机号一致）；④ 每月返现封顶 ¥1000，月带客实付满万元可申请超级推手（人工审核签约）。</div>
+    </div>
+
+    <!-- ========== 我的 / 店长工作台 ========== -->
+    <div class="screen" id="s-mine">
+      <div class="switch-row">
+        <div><b>店长工作台</b><p>录单 · 主题管理 · 参数与对账</p></div>
+        <div class="sw" id="adminSw" onclick="toggleAdmin()"></div>
+      </div>
+
+      <div id="adminPanel" style="display:none">
+        <div class="seg">
+          <div class="on" onclick="segTo(this,'a-order')">录单</div>
+          <div onclick="segTo(this,'a-theme')">主题</div>
+          <div onclick="segTo(this,'a-set')">设置</div>
+        </div>
+
+        <div id="a-order">
+          <div class="field"><label>消费会员</label>
+            <select id="oMember">
+              <option value="invitee">小李 · 尾号 6620（老张邀请的新客）</option>
+              <option value="walkin">散客 · 无邀请关系</option>
+            </select>
+          </div>
+          <div class="field"><label>支付渠道（现金不参与返现）</label>
+            <div class="chips">
+              <div class="chip on" onclick="pickCh(this,'抖音团购')">抖音团购</div>
+              <div class="chip" onclick="pickCh(this,'美团')">美团</div>
+              <div class="chip" onclick="pickCh(this,'银联码')">银联码</div>
+              <div class="chip dis">现金</div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>实付金额（元）</label><input id="oAmt" type="number" placeholder="128"></div>
+            <div class="field"><label>渠道单号（唯一）</label><input id="oNo" placeholder="DY2607041123"></div>
+          </div>
+          <button class="btn primary" onclick="submitOrder()">提交录单</button>
+          <div class="sec-title">待对账队列 <small id="pendCount"></small></div>
+          <div id="pendList"><div class="empty">暂无待对账订单</div></div>
+          <button class="btn dark mt8" onclick="reconcile()">▶ 执行夜间对账（演示）</button>
+        </div>
+
+        <div id="a-theme" style="display:none">
+          <div class="field"><label>主题名称</label><input id="fName" placeholder="例：湘江大桥 · 失联档案"></div>
+          <div class="grid2">
+            <div class="field"><label>价格（元/人）</label><input id="fPrice" type="number" placeholder="128"></div>
+            <div class="field"><label>工作日场价（元/人）</label><input id="fWk" type="number" placeholder="88"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>时长（分钟）</label><input id="fDur" type="number" placeholder="70"></div>
+            <div class="field"><label>标签</label><input id="fTag" placeholder="新主题 / 热门…"></div>
+          </div>
+          <button class="btn primary" onclick="addTheme()">上架主题</button>
+          <div class="sec-title">主题管理</div>
+          <div id="adminThemes"></div>
+        </div>
+
+        <div id="a-set" style="display:none">
+          <div class="grid2">
+            <div class="field"><label>返现比例（%）</label><input id="fRate" type="number" value="10" onchange="setRate(this.value)"></div>
+            <div class="field"><label>月封顶（元）</label><input id="fCap" type="number" value="1000" onchange="setCap(this.value)"></div>
+          </div>
+          <div class="note"><b>风控与合规</b>　① 渠道单号全局唯一，重复提交自动拦截；② 返现 T+1，夜间与抖音来客 / 美团开店宝 / 银联流水自动对账，不符挂起；③ 员工手机号与设备已隔离，不可成为返现受益人，员工推广走月度人工结算；④ 39.9 会员费记预收（负债），券核销后确认收入；⑤ 所有录单与参数修改留操作日志。</div>
+        </div>
+      </div>
+
+      <div id="guestPanel">
+        <div class="note" style="margin-top:2px"><b>关于信号会员</b>　本会员体系为门店消费权益体系，不涉及任何投资、分红或收益承诺；带客返现为消费推广奖励。恐怖类主题未成年人限入，详询前台。客服 · 门店前台或微信 [微信号]。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- tabbar -->
+  <div class="tabbar">
+    <div class="tab on" data-s="home" onclick="go('home')"><div class="glyph">◈</div><span>首页</span></div>
+    <div class="tab" data-s="themes" onclick="go('themes')"><div class="glyph">▦</div><span>主题</span></div>
+    <div class="tab" data-s="wallet" onclick="go('wallet')"><div class="glyph">¥</div><span>钱包</span></div>
+    <div class="tab" data-s="mine" onclick="go('mine')"><div class="glyph">◉</div><span>我的</span></div>
+  </div>
+
+  <div class="mask" id="mask" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheetBody"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+var S={
+  member:false,cardNo:'',invite:'',
+  coupons:[],           /* {amt,title,desc,used,gold} */
+  balance:0,monthEarned:0,pending:[],usedNos:{},
+  brought:0,rate:10,cap:1000,
+  channel:'抖音团购',records:[],admin:false,
+  themes:[
+    {n:'深渊回响',p:158,wk:118,d:90,tag:'热门',up:true},
+    {n:'解放西 1999',p:128,wk:88,d:70,tag:'新主题',up:true},
+    {n:'末班地铁',p:118,wk:88,d:60,tag:'',up:true}
+  ]
+};
+function $(i){return document.getElementById(i)}
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2400)}
+function go(s){document.querySelectorAll('.screen').forEach(function(e){e.classList.remove('on')});$('s-'+s).classList.add('on');
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.s===s)})}
+function rnd4(){return String(Math.floor(1000+Math.random()*9000))}
+function segTo(el,id){el.parentNode.querySelectorAll('div').forEach(function(d){d.classList.remove('on')});el.classList.add('on');
+  ['a-order','a-theme','a-set'].forEach(function(x){$(x).style.display=x===id?'block':'none'})}
+
+/* ===== 会员与券 ===== */
+function confirmPay(){
+  S.member=true;S.cardNo='NO. '+rnd4()+' '+rnd4()+' '+rnd4();S.invite='YDF'+rnd4();
+  S.coupons=[{amt:'¥39.9',title:'开卡立减券 · 到店全额抵扣',desc:'任意主题可用 · 12 个月有效 · 出示会员码核销',used:false,gold:false}];
+  $('memberCard').classList.remove('locked');
+  $('cardTier').textContent='SIGNAL · ACTIVE';$('cardNo').textContent=S.cardNo;$('cardSt').textContent='已激活';
+  $('buyBlock').style.display='none';$('memberBlock').style.display='block';
+  renderCoupons();closeSheet();toast('开通成功 · 立减券已到账');
+}
+function renderCoupons(){
+  $('couponArea').innerHTML=S.coupons.map(function(c,i){
+    return '<div class="coupon'+(c.gold?' gold':'')+(c.used?' used':'')+'"><div class="amt"><b>'+c.amt+'</b><span>'+(c.used?'已核销':'待使用')+'</span></div><div class="info"><b>'+c.title+'</b><p>'+c.desc+'</p></div></div>'
+  }).join('');
+}
+function useCoupon(){
+  var c=S.coupons[0];
+  if(c&&!c.used){c.used=true;
+    S.coupons.push({amt:'-¥20',title:'二刷返场券 · 30 天有效',desc:'核销开卡券自动赠送 · 任意主题满 100 可用',used:false,gold:true});
+    renderCoupons();closeSheet();toast('已抵扣 ¥39.9 · 二刷减 20 券已到账');
+  }else{closeSheet();toast('会员码已出示（演示）')}
+}
+
+/* ===== 店长：录单 → 对账 → 到账 ===== */
+function pickCh(el,c){el.parentNode.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});el.classList.add('on');S.channel=c}
+function submitOrder(){
+  var m=$('oMember').value,amt=parseFloat($('oAmt').value),no=$('oNo').value.trim();
+  if(!amt||amt<=0){toast('请填写实付金额');return}
+  if(!no){toast('请填写渠道单号');return}
+  if(S.usedNos[no]){toast('⚠ 单号已存在，拦截重复录单');return}
+  S.usedNos[no]=true;
+  if(m==='walkin'){toast('散客录单完成 · 无邀请关系不产生返现');$('oAmt').value='';$('oNo').value='';return}
+  var gain=Math.round(amt*S.rate)/100*10;gain=Math.round(amt*S.rate/100*10)/10;
+  var room=S.cap-S.monthEarned-S.pending.reduce(function(a,p){return a+p.gain},0);
+  if(room<=0){toast('该邀请人本月返现已达封顶');return}
+  if(gain>room)gain=Math.round(room*10)/10;
+  S.pending.push({who:'老张',src:'小李·'+S.channel,amt:amt,no:no,gain:gain});
+  S.brought+=amt;
+  S.records.unshift({t:'带客返现 · 对账中',d:'小李实付 ¥'+amt+' · '+S.channel+' · '+no,v:'+'+gain.toFixed(1),plus:true,state:'pending'});
+  $('oAmt').value='';$('oNo').value='';
+  renderAll();toast('已录单 · 返现进入 T+1 对账队列');
+}
+function reconcile(){
+  if(!S.pending.length){toast('队列为空');return}
+  var total=0;
+  S.pending.forEach(function(p){total+=p.gain});
+  S.balance=Math.round((S.balance+total)*10)/10;
+  S.monthEarned=Math.round((S.monthEarned+total)*10)/10;
+  S.records.forEach(function(r){if(r.state==='pending'){r.state='done';r.t='带客返现 · 已到账'}});
+  S.pending=[];
+  renderAll();toast('对账完成 · ¥'+total.toFixed(1)+' 已到账');
+}
+function cashout(){
+  if(S.balance<50)return;
+  S.records.unshift({t:'提现至微信零钱',d:'T+1 到账 · 实名校验通过',v:'-'+S.balance.toFixed(1),plus:false,state:'done'});
+  toast('提现申请已提交 ¥'+S.balance.toFixed(1));S.balance=0;renderAll();
+}
+function renderAll(){
+  $('balance').textContent=S.balance.toFixed(1);
+  $('monthEarned').textContent=S.monthEarned.toFixed(1);
+  var ps=S.pending.reduce(function(a,p){return a+p.gain},0);
+  $('pendingSum').textContent=ps.toFixed(1);
+  $('capBar').style.width=Math.min(100,S.monthEarned/S.cap*100)+'%';
+  $('cashBtn').disabled=S.balance<50;
+  $('cashBtn').textContent=S.balance>=50?('提现 ¥'+S.balance.toFixed(1)):'满 ¥50 可提现';
+  $('broughtSum').textContent='¥'+S.brought.toLocaleString();
+  $('pushBar').style.width=Math.min(100,S.brought/10000*100)+'%';
+  var r=$('records');
+  if(!S.records.length){r.innerHTML='<div class="empty">还没有记录<br>把邀请海报发给朋友，一起来玩</div>'}
+  else{r.innerHTML=S.records.map(function(x){
+    return '<div class="rec"><div><b>'+x.t+'</b><span>'+x.d+'</span></div><div class="rt"><div class="v '+(x.plus?'plus':'minus')+'">'+x.v+'</div>'+(x.state?'<div class="state '+x.state+'">'+(x.state==='pending'?'对账中':'已到账')+'</div>':'')+'</div></div>'
+  }).join('')}
+  var pl=$('pendList');
+  $('pendCount').textContent=S.pending.length+' 笔';
+  pl.innerHTML=S.pending.length?S.pending.map(function(p){
+    return '<div class="pend-item"><span>'+p.src+' · ¥'+p.amt+'</span><b>'+p.no+'</b><span style="color:var(--amber)">返 ¥'+p.gain.toFixed(1)+'</span></div>'
+  }).join(''):'<div class="empty">暂无待对账订单</div>';
+}
+
+/* ===== 主题 ===== */
+function tagClass(t){if(t==='热门')return 'hot';return 'new'}
+function renderThemes(){
+  var up=S.themes.filter(function(t){return t.up});
+  $('themeCount').textContent=up.length+' 个在营';
+  function html(t){
+    return '<div class="theme'+(t.up?'':' down')+'">'+
+      (t.tag?'<div class="tag '+tagClass(t.tag)+'">'+t.tag+'</div>':'')+(t.up?'':'<div class="tag off">已下架</div>')+
+      '<h3>'+t.n+'</h3><div class="meta"><i>'+t.d+'</i> 分钟 · 解放西旗舰店</div>'+
+      '<div class="foot"><div><div class="pr">¥'+t.p+'<small> /人</small></div><div class="wk">会员工作日场 ¥'+t.wk+'</div></div>'+
+      (t.up?'<div class="book" onclick="toast(\'预约成功 · 前台已收到\')">预约</div>':'')+'</div></div>';
+  }
+  $('themeList').innerHTML=S.themes.map(html).join('');
+  $('homeThemes').innerHTML=up.slice(0,2).map(html).join('');
+  renderAdminThemes();
+}
+function addTheme(){
+  var n=$('fName').value.trim(),p=parseFloat($('fPrice').value),wk=parseFloat($('fWk').value)||Math.round(p*0.7),d=parseInt($('fDur').value)||70,tag=$('fTag').value.trim();
+  if(!n||!p){toast('请填写主题名称和价格');return}
+  S.themes.unshift({n:n,p:p,wk:wk,d:d,tag:tag,up:true});
+  ['fName','fPrice','fWk','fDur','fTag'].forEach(function(x){$(x).value=''});
+  renderThemes();toast('「'+n+'」已上架');
+}
+function renderAdminThemes(){
+  $('adminThemes').innerHTML=S.themes.map(function(t,i){
+    return '<div class="admin-theme"><div><b>'+t.n+'</b><span>¥'+t.p+' / 工 ¥'+t.wk+'</span></div><div class="ops"><button onclick="editPrice('+i+')">改价</button><button onclick="toggleUp('+i+')">'+(t.up?'下架':'上架')+'</button></div></div>'
+  }).join('');
+}
+function editPrice(i){var v=prompt('「'+S.themes[i].n+'」新价格（元/人）',S.themes[i].p);
+  if(v&&!isNaN(parseFloat(v))){S.themes[i].p=parseFloat(v);renderThemes();toast('价格已更新')}}
+function toggleUp(i){S.themes[i].up=!S.themes[i].up;renderThemes()}
+function setRate(v){v=parseFloat(v);if(v>=5&&v<=15){S.rate=v;toast('返现比例已设为 '+v+'%')}else{toast('比例限 5–15%');$('fRate').value=S.rate}}
+function setCap(v){v=parseFloat(v);if(v>=100&&v<=1000){S.cap=v;renderAll();toast('封顶已设为 ¥'+v)}else{toast('封顶限 ¥100–1000，更高走超级推手签约');$('fCap').value=S.cap}}
+function toggleAdmin(){S.admin=!S.admin;$('adminSw').classList.toggle('on',S.admin);
+  $('adminPanel').style.display=S.admin?'block':'none';$('guestPanel').style.display=S.admin?'none':'block'}
+
+/* ===== sheets ===== */
+function qrHTML(){var s='';for(var i=0;i<289;i++){s+='<i class="'+(Math.random()>0.52?'':'o')+'"></i>'}return '<div class="qr">'+s+'</div>'}
+function openSheet(type){
+  var b=$('sheetBody');
+  if(type==='pay'){
+    b.innerHTML='<h3>确认开通</h3><div class="desc">信号会员 ¥39.9 · 含下次到店 ¥39.9 立减券（12 个月有效，7 天未核销可退）· 带客返现资格 · 工作日场与新主题优先。本会员为消费权益，不含任何投资收益。</div><button class="btn primary" onclick="confirmPay()">微信支付 ¥39.9</button><button class="btn ghost mt8" onclick="closeSheet()">再想想</button>';
+  }else if(type==='verify'){
+    b.innerHTML='<h3>会员码</h3><div class="desc" style="text-align:center">向前台出示 · 核销券 / 抵扣返现余额</div>'+qrHTML()+'<div style="text-align:center;font-family:var(--mono);font-size:13px;letter-spacing:.25em;color:var(--dim);margin-bottom:16px">'+S.cardNo+'</div><button class="btn primary" onclick="useCoupon()">演示：前台核销 ¥39.9 立减券</button><button class="btn ghost mt8" onclick="closeSheet()">收起</button>';
+  }else if(type==='invite'){
+    b.innerHTML='<h3>邀请朋友</h3><div class="desc">朋友扫你的海报注册（自动绑定），到店消费后你得实付 '+S.rate+'%，次日对账到账。单层 · 月封顶 ¥'+S.cap+' · 现金单除外。</div><div class="invite-code"><b>'+S.invite+'</b><button onclick="toast(\'邀请码已复制\')">复制</button></div><button class="btn amber" onclick="toast(\'邀请海报已生成（演示）\')">生成邀请海报</button><button class="btn ghost mt8" onclick="closeSheet()">收起</button>';
+  }else if(type==='wkday'){
+    b.innerHTML='<h3>会员工作日场</h3><div class="desc">周一至周四 14:00–18:00 专属场次，仅会员可订，价格低至 ¥88/人。闲时段人少体验好，NPC 状态拉满。名额有限，以当日排期为准。</div><button class="btn primary" onclick="closeSheet();go(\'themes\')">去看主题排期</button>';
+  }else if(type==='tester'){
+    b.innerHTML='<h3>信号体验官</h3><div class="desc">新主题上线前招募 20 名体验官：内测场免费体验，义务是完成一份反馈问卷 + 发布一条真实体验笔记。优先从活跃会员与带客达人中选取，入选后前台通知。</div><button class="btn amber" onclick="closeSheet();toast(\'已报名 · 入选将通知（演示）\')">报名体验官</button><button class="btn ghost mt8" onclick="closeSheet()">收起</button>';
+  }
+  $('mask').classList.add('on');
+}
+function closeSheet(){$('mask').classList.remove('on')}
+
+renderThemes();renderAll();renderCoupons();
+</script>
+</body>
+</html>
